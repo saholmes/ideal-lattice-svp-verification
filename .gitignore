@@ -1,0 +1,15 @@
+# downloaded challenge instances (authentic, re-fetchable from the generator)
+cache/
+*.pyc
+__pycache__/
+# local build/scratch
+build/
+*.o
+*.lo
+*.so
+.DS_Store
+# editor
+.vscode/
+.idea/
+# tooling artifacts
+.claude-flow/

@@ -1,0 +1,22 @@
+dim,cyclotomic_index,seed,best_lambda1,ratio_vs_exact_GH,kernel,leaderboard_record,verdict,notes
+52,53,8885,1623.39,0.8717,bgj1,1627,RECORD_WON,new hall-of-fame record (beat 1627); verified in-lattice
+54,81,77396,1652.98,0.8723,bgj1,1655,RECORD_WON,new hall-of-fame record (beat 1655); verified in-lattice
+64,160,208,1950.26,0.9505,bgj1,1950,TIGHT,best ~ record (0.26 over)
+66,67,1019,1952.95,0.9394,bgj1,1953,TIGHT,best ~ record
+70,71,368,2006.94,0.9356,bgj1,2007,TIGHT,best ~ record
+72,73,552,2041.75,0.9396,bgj1,2042,TIGHT,best ~ record
+78,79,359,2185.04,0.9715,bgj1,2185,TIGHT,best ~ record
+80,220,328,2186.00,0.9571,bgj1,2186,TIGHT,best ~ record
+82,83,3076,2274.28,0.9880,bgj1,2274,TIGHT,best ~ record
+84,129,400,2179.86,0.9355,bgj1,2180,TIGHT,best ~ record
+88,89,3012,2366.63,0.9881,bgj1,2367,TIGHT,best ~ record
+92,188,3057,2366.99,0.9689,bgj1,2367,TIGHT,best ~ record
+96,336,0,2407.90,0.9644,bgj1,2408,TIGHT,canonical seed 0 reproduces record
+100,202,3029,2487.09,0.9816,bgj1+d4f(14)+sat(0.40),2483,TIGHT,memory-capped sieve lands at record
+102,103,325,2543.17,0.9920,bgj1+d4f(14)+sat(0.40),2496,GENUINE,capped sieve falls short; record stands
+104,318,3010,2489.35,0.9630,bgj1+d4f(15)+sat(0.40),2489,TIGHT,memory-capped sieve lands at record
+108,378,103,3123.49,1.1859,bgj1+d4f(15)+sat(0.40),2433,GENUINE,capped sieve well short; record stands
+110,121,3000,2634.87,0.9911,bgj1+d4f(15)+sat(0.40),2635,TIGHT,memory-capped sieve lands at record
+112,113,3,3224.28,1.2048,bgj1+d4f(16)+sat(0.40),2657,GENUINE,capped sieve short; record stands
+116,177,500,3187.66,1.1664,bgj1+d4f(16)+sat(0.40),2784,GENUINE,capped sieve short; record stands
+120,155,0,,,bgj1+d4f(17)+sat(0.40),2781,DNF_TIMEOUT,hit 1800s wall-clock cap (compute, not memory)

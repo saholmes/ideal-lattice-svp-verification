@@ -1,0 +1,5 @@
+# G6K itself is built separately (see README); point G6K_PATH at the checkout.
+# These are the Python deps the verification tools import directly.
+numpy>=1.19
+fpylll>=0.5.9
+# g6k is imported from G6K_PATH, not pip-installed here.

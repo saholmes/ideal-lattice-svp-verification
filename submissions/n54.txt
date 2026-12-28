@@ -1,0 +1,31 @@
+Darmstadt Ideal Lattice Challenge — SVP hall-of-fame record (n = 54)
+=====================================================================
+Status: ACCEPTED on the SVP hall of fame.
+||v|| = 1652.9812  (||v||^2 = 2732347),  0.872 x exact-GH.
+In-lattice: exact integer combination of the authentic HNF basis rows.
+Improves the previous listed record 1655 (same seed 77396) by ~2. Found as
+true lambda_1 by re-sieving the record holder's own instance with our G6K-CPU.
+
+FORM FIELDS  (form at submission.php: Vector | Index | Random Seed | Name | Email
+              | "uses ideal structure?" | notes)
+-----------
+Vector:
+[-73 15 18 -312 -272 225 209 617 -212 250 -240 -25 -49 -433 110 -185 -394 19 -97 -232 238 -101 -78 -135 213 45 210 36 38 231 235 -428 17 210 274 -299 204 175 -284 -267 -310 161 237 54 -95 363 34 -22 148 156 64 -291 -187 -236]
+
+Index  [the form field labelled "Index"; = cyclotomic index, NOT n]: 81
+Random Seed: 77396
+(lattice dimension is n = phi(81) = 54)
+
+Does your Algorithm use the Structure of Ideal Lattices?  No
+   (generic sieve; the rotation/automorphism lever gave no quality gain.)
+
+Algorithm: G6K (General Sieve Kernel) BGJ1 lattice sieve with dimensions-for-free,
+           seeded by fpylll LLL. Generic lattice sieving.
+Hardware: Apple M4 (10-core), macOS; G6K-CPU custom arm64 build (AVX2/BDGL kernel
+          excluded, Apple-Silicon port), 8 threads.
+Runtime: ~0.5 s sieve on the LLL-reduced basis (negligible preprocessing).
+
+Name(s) of Participant(s):  Stephen A. Holmes
+Contact Email:              <your contact email>
+
+REMINDER: fill both Index (81) AND Random Seed (77396); the seed field defaults to 0.

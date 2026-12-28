@@ -1,0 +1,31 @@
+Darmstadt Ideal Lattice Challenge — SVP hall-of-fame record (n = 52)
+=====================================================================
+Status: ACCEPTED on the SVP hall of fame.
+||v|| = 1623.3906  (||v||^2 = 2635397),  0.872 x exact-GH.
+In-lattice: exact integer combination of the authentic HNF basis rows.
+Improves the previous listed record 1627. Found as true lambda_1 by sieving
+the (index 53, seed 8885) instance with our G6K-CPU build.
+
+FORM FIELDS  (form at submission.php: Vector | Index | Random Seed | Name | Email
+              | "uses ideal structure?" | notes)
+-----------
+Vector:
+[98 215 -224 36 -461 -87 -93 105 -115 -160 -66 131 22 -132 -439 35 -69 99 0 -223 -6 -115 159 -55 -182 388 138 -193 -121 98 190 292 -158 354 632 -112 -484 197 74 -224 -15 374 -24 123 -171 -192 27 -242 -49 445 367 132]
+
+Index  [the form field labelled "Index"; = cyclotomic index, NOT n]: 53
+Random Seed: 8885
+(lattice dimension is n = phi(53) = 52)
+
+Does your Algorithm use the Structure of Ideal Lattices?  No
+   (generic sieve; the rotation/automorphism lever gave no quality gain.)
+
+Algorithm: G6K (General Sieve Kernel) BGJ1 lattice sieve with dimensions-for-free,
+           seeded by fpylll LLL. Generic lattice sieving.
+Hardware: Apple M4 (10-core), macOS; G6K-CPU custom arm64 build (AVX2/BDGL kernel
+          excluded, Apple-Silicon port), 8 threads.
+
+Name(s) of Participant(s):  Stephen A. Holmes
+Contact Email:              <your contact email>
+
+REMINDER: fill both Index (53) AND Random Seed (8885); the seed field defaults to 0,
+which makes the verifier check the wrong instance.

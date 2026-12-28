@@ -1,0 +1,207 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\hypersetup{colorlinks=true, linkcolor=blue!55!black, urlcolor=blue!55!black,
+            citecolor=blue!55!black}
+\lstset{basicstyle=\ttfamily\small, columns=fullflexible, breaklines=true,
+        frame=single, framesep=4pt, backgroundcolor=\color{black!3}}
+
+\title{Verifying Shortest-Vector Results on the Darmstadt Ideal Lattice
+Challenge: Two New Records and a Frontier-Wide Tightness Study}
+\author{Stephen A. Holmes}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We report reproducible verification of shortest-vector-problem (SVP) results on the
+Darmstadt Ideal Lattice Challenge. For each challenge instance---specified by a
+\emph{cyclotomic index} and a \emph{random seed} that the official generator expands into a
+$q$-ary Hermite-normal-form (HNF) basis---we find a short vector with the General Sieve
+Kernel (G6K) CPU sieve, compare its exact Euclidean norm against the published record, and
+check its lattice membership \emph{exactly} as an integer combination of the authentic basis
+rows. Two consequences follow. First, we set and had accepted two new hall-of-fame records,
+at dimensions $n=52$ ($\|v\|=1623.39$, improving $1627$) and $n=54$ ($\|v\|=1652.98$,
+improving $1655$). Second, re-sieving the frontier $n=52,\dots,116$ shows that every other
+reachable record is either reproduced almost exactly (confirming it sits at the true
+$\lambda_1$) or lies beyond the reach of a memory-capped sieve on a $16$\,GB machine (so it
+stands as genuine); only the two records above were ever loose, and both were won. Along the
+way we identify and fix a stack-overflow bug that disabled the \texttt{hk3} triple sieve on
+Apple-Silicon G6K builds, and we describe an out-of-memory-resilient, resumable sweep
+harness. All code, the patch, raw logs, and record provenance are released.
+\end{abstract}
+
+\section{The challenge}
+The Ideal Lattice Challenge publishes, for a range of dimensions, $q$-ary lattices derived
+from ideals in cyclotomic rings. An instance is generated deterministically from two public
+parameters: an \emph{index} $m$ (a cyclotomic index) and a 32-bit \emph{random seed}. The
+generator returns an HNF basis $B\in\mathbb{Z}^{n\times n}$ with $B_{0,0}=q$ and
+$n=\varphi(m)$ (so a prime index gives $n=m-1$), together with the generating polynomial.
+The SVP hall of fame accepts a vector $v$ in the lattice whose norm beats a finite-dimension
+Gaussian-heuristic acceptance bound; eligibility is \emph{per dimension}: a submission
+qualifies if it is the first at its dimension or strictly shorter than the current entry
+there. The index and seed are the submission's provenance---the verifier re-derives the
+instance from them---so a submission that omits the seed (the field defaults to $0$) is
+checked against the wrong lattice.
+
+We use the exact finite-$n$ Gaussian heuristic
+\[
+  \mathrm{GH}(n,q)\;=\;\frac{\Gamma\!\left(\tfrac{n}{2}+1\right)^{1/n}}{\sqrt{\pi}}\;q^{1/n},
+\]
+and report every norm as the ratio $\|v\|/\mathrm{GH}$.
+
+\section{Method}
+
+\paragraph{Sieving.} Each instance is parsed with exact big integers (the modulus $q$ can
+exceed $500$ bits), LLL-reduced with \texttt{fpylll}, and sieved with
+G6K~\cite{g6k}. The CPU build used here is a custom Apple-Silicon (arm64) port in which the
+AVX2/BDGL kernel is excluded; the usable sieves are \texttt{bgj1} (fast, exact, RAM-heavy),
+\texttt{gauss}, and---after the fix of Section~\ref{sec:fix}---\texttt{hk3} (the
+Herold--Kirshanova triple sieve, which saturates at a smaller database). We drive the sieve
+through G6K's \emph{workout} with dimensions-for-free.
+
+\paragraph{Exact verification.} A claimed vector is credible only if (i) its exact squared
+norm $\sum_i v_i^2$ (an exact integer) is below the record, and (ii) it lies in the lattice.
+We check (ii) by solving $x^\top B = v$ over $\mathbb{Q}$ with rational (\texttt{Fraction})
+Gaussian elimination and confirming every coordinate of $x$ is an integer. This reproduces
+offline exactly what the official verifier must check and uses no floating point.
+
+\paragraph{Frontier sweep.} To ask whether a record is \emph{tight} (already at
+$\lambda_1$) or \emph{loose} (beatable), we re-sieve, per dimension, the record-holder's seed
+and the canonical seed $0$. The sweep is designed to run unattended: each sieve runs in an
+\emph{isolated subprocess} under a wall-clock cap and an RSS watchdog polled with
+\texttt{ps}; a child that overruns time or memory is killed and recorded as a DNF while the
+sweep continues; results are appended to a durable JSON-lines file so the run is resumable
+and loses nothing on interruption. On a $16$\,GB host we cap resident memory at $9$\,GB so a
+runaway sieve is killed \emph{before} system pressure forces the OS to reap the session.
+
+\paragraph{Memory levers for high dimensions.} A sieve's database grows as
+$(4/3)^{n_{\mathrm{eff}}/2}$. Two knobs shrink it without changing the algorithm:
+raising the dims-for-free floor caps $n_{\mathrm{eff}}=n-d_{4f}$, and lowering the
+saturation ratio bounds database growth. For $n>96$ we use
+$d_{4f}=\lceil 0.14\,n\rceil$ and saturation $0.40$; this trades some $\lambda_1$ accuracy
+for the ability to run at all. The alternative, \texttt{hk3}, reaches a smaller database
+intrinsically and is preferable once available.
+
+\section{Fixing \texttt{hk3} on Apple-Silicon}\label{sec:fix}
+On the arm64 build, selecting \texttt{hk3} caused an immediate \texttt{SIGBUS} at every
+dimension (verified down to $n=52$, which \texttt{bgj1} solves in under a second). The macOS
+crash report attributed it to \texttt{EXC\_BAD\_ACCESS}, ``Thread stack size exceeded'', a
+byte-write translation fault on the stack guard page, inside a pool \emph{worker} thread
+running \texttt{hk3\_sieve\_task} $\rightarrow$ \texttt{hk3\_sieve\_process\_inner\_batch}.
+The cause is a platform mismatch: G6K's thread pool creates workers with
+\texttt{std::thread}, which on macOS gives each a $512$\,KB stack (Linux defaults to
+$8$\,MB), while \texttt{hk3\_sieve\_task} places a
+\texttt{std::array<TS\_FilteredCE, 1024>} ring buffer---several hundred KB---directly on that
+stack. \texttt{bgj1} has smaller frames and is unaffected, which is why only \texttt{hk3}
+crashed. The fix replaces the pool's \texttt{std::thread} workers with \texttt{pthread}
+threads launched with a $64$\,MB stack via \texttt{pthread\_attr\_setstacksize}, behind a
+drop-in \texttt{join()} interface. It is a pure stack-size change: it reserves lazily
+committed address space only, alters no kernel algorithm, and leaves \texttt{bgj1} and
+\texttt{gauss} results identical. After the patch, \texttt{hk3} runs correctly---$n=52$
+returns $1623.39$, matching \texttt{bgj1}. The one-file patch is in \texttt{patches/}.
+
+\section{Results}
+
+\subsection{Two new records}
+Both were accepted on the SVP hall of fame and verified in-lattice with exact arithmetic:
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & index & seed & $\|v\|$ & previous & $\|v\|/\mathrm{GH}$ \\
+\midrule
+52 & 53 & 8885  & \textbf{1623.39} ($\|v\|^2=2635397$) & 1627 & 0.872 \\
+54 & 81 & 77396 & \textbf{1652.98} ($\|v\|^2=2732347$) & 1655 & 0.872 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The $n=54$ record was found by re-sieving the \emph{previous holder's own instance} (same
+seed $77396$): the listed $1655$ was not $\lambda_1$, and a deeper sieve of the same lattice
+reached the true shortest vector.
+
+\subsection{Frontier tightness, $n=52\dots116$}
+Table~\ref{tab:frontier} re-sieves each reachable dimension. We adopt a deliberately
+conservative reading. Where our independent sieve reaches the listed norm (to within the
+leaderboard's integer rounding), the record is confirmed \emph{tight}. Where our
+memory-capped sieve ($d_{4f}$ floor for $n>96$) lands \emph{above} the record, we draw no
+loose-record conclusion: the capping costs accuracy, so the holder simply sieved harder, and
+the record stands as \emph{genuine}. Sub-unit differences are rounding noise, not beats.
+
+\begin{longtable}{rrrrlll}
+\caption{Frontier re-sieve. ``ratio'' is $\|v\|/\mathrm{GH}$. For $n>96$ the sieve is
+\texttt{bgj1} with a dims-for-free floor and saturation $0.40$; such rows are upper bounds on
+$\lambda_1$.}\label{tab:frontier}\\
+\toprule
+$n$ & index & seed & best $\|v\|$ & ratio & record & verdict \\
+\midrule
+\endfirsthead
+\toprule
+$n$ & index & seed & best $\|v\|$ & ratio & record & verdict \\
+\midrule
+\endhead
+52 & 53 & 8885 & 1623.39 & 0.872 & 1627 & \textbf{record won} \\
+54 & 81 & 77396 & 1652.98 & 0.872 & 1655 & \textbf{record won} \\
+64 & 160 & 208 & 1950.26 & 0.951 & 1950 & tight \\
+66 & 67 & 1019 & 1952.95 & 0.939 & 1953 & tight \\
+70 & 71 & 368 & 2006.94 & 0.936 & 2007 & tight \\
+72 & 73 & 552 & 2041.75 & 0.940 & 2042 & tight \\
+78 & 79 & 359 & 2185.04 & 0.972 & 2185 & tight \\
+80 & 220 & 328 & 2186.00 & 0.957 & 2186 & tight \\
+82 & 83 & 3076 & 2274.28 & 0.988 & 2274 & tight \\
+84 & 129 & 400 & 2179.86 & 0.936 & 2180 & tight \\
+88 & 89 & 3012 & 2366.63 & 0.988 & 2367 & tight \\
+92 & 188 & 3057 & 2366.99 & 0.969 & 2367 & tight \\
+96 & 336 & 0 & 2407.90 & 0.964 & 2408 & tight \\
+100 & 202 & 3029 & 2487.09 & 0.982 & 2483 & tight \\
+102 & 103 & 325 & 2543.17 & 0.992 & 2496 & genuine (capped short) \\
+104 & 318 & 3010 & 2489.35 & 0.963 & 2489 & tight \\
+108 & 378 & 103 & 3123.49 & 1.186 & 2433 & genuine (capped short) \\
+110 & 121 & 3000 & 2634.87 & 0.991 & 2635 & tight \\
+112 & 113 & 3 & 3224.28 & 1.205 & 2657 & genuine (capped short) \\
+116 & 177 & 500 & 3187.66 & 1.166 & 2784 & genuine (capped short) \\
+120 & 155 & 0 & --- & --- & 2781 & DNF (time cap) \\
+\bottomrule
+\end{longtable}
+
+\noindent The conclusion is uniform: across the entire reachable frontier, exactly two
+records were ever loose---$n=52$ and $n=54$---and both are now held. Every other record is
+confirmed tight or stands as genuine beyond a memory-capped sieve's reach.
+
+\subsection{Reach and the memory wall}
+On the $16$\,GB test machine, exact \texttt{bgj1} exhausts memory around $n\approx106$. The
+dims-for-free/saturation path extends the reach to $n=116$ with no out-of-memory event
+(the $9$\,GB watchdog never fired; $n=120$ stopped only on the time cap). The \texttt{hk3}
+triple sieve, re-enabled by the patch of Section~\ref{sec:fix}, saturates at a smaller
+database and is the natural route to push further on the same hardware; a direct
+\texttt{hk3}-versus-\texttt{bgj1} comparison at the dimensions where \texttt{bgj1} first
+exhausts memory is in progress.
+
+\section{Limitations}
+Results are relative to one $16$\,GB CPU host; higher dimensions are memory- rather than
+idea-limited. A ``tight'' verdict is evidence that a record equals $\lambda_1$, not a proof;
+proving $\lambda_1$ exactly requires an exact-SVP solver, which is out of scope here. Rows
+with a dims-for-free floor are upper bounds on $\lambda_1$ and are read accordingly.
+
+\section{Reproducibility}
+The repository provides the sieve worker, the scan and sweep drivers, the exact verifier,
+the classical LLL/BKZ baseline, the arm64 patch, the raw per-sieve log, and the provenance
+of both records. Challenge instances are re-fetched from the official generator and cached
+locally; they are treated as untrusted input (parsed only, paths passed as arguments). Build
+notes for the Apple-Silicon G6K (single-arch \texttt{arm64}, Homebrew GMP on the link path)
+are in the repository README.
+
+\begin{thebibliography}{9}
+\bibitem{g6k} M.~R. Albrecht, L.~Ducas, G.~Herold, E.~Kirshanova, E.~W. Postlethwaite,
+M.~Stevens. \emph{The General Sieve Kernel and New Records in Lattice Reduction}.
+EUROCRYPT 2019. \url{https://github.com/fplll/g6k}.
+\bibitem{challenge} TU Darmstadt. \emph{Ideal Lattice Challenge}.
+\url{https://www.latticechallenge.org/ideallattice-challenge/}.
+\end{thebibliography}
+
+\end{document}

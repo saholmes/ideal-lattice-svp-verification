@@ -1,0 +1,74 @@
+--- a/kernel/thread_pool.hpp
++++ b/kernel/thread_pool.hpp
+@@ -57,6 +57,7 @@
+ #include <queue>
+ #include <functional>
+ #include <thread>
++#include <pthread.h>
+ #include <mutex>
+ #include <condition_variable>
+ #include <future>
+@@ -103,6 +104,45 @@
+ \************************* end example usage *************************************/
+ 
+ namespace thread_pool {
++
++	// --- macOS arm64 port fix (hk3 SIGBUS) ---------------------------------------
++	// std::thread launches workers with the platform-default pthread stack, which is
++	// only 512 KB on macOS (vs 8 MB on Linux). The hk3 (triple) sieve kernel places a
++	// large frame on the worker stack (hk3_sieve_task holds std::array<TS_FilteredCE,
++	// 1024> local_cache_block, ~hundreds of KB), which overflows the 512 KB stack and
++	// faults on the guard page -> SIGBUS/EXC_BAD_ACCESS. bgj1 has smaller frames and is
++	// unaffected. stack_thread is a drop-in for std::thread that launches the worker on
++	// a large stack via pthread. This is a pure stack-size change: it reserves (lazily
++	// committed) address space only, and does not alter any kernel's behavior or the
++	// amount of stack a thread actually touches.
++	class stack_thread {
++		pthread_t _t{};
++		bool _joined = true;              // true == nothing to join
++		static void *_trampoline(void *arg) {
++			std::unique_ptr<std::function<void()>> fn(
++				static_cast<std::function<void()> *>(arg));
++			(*fn)();
++			return nullptr;
++		}
++	public:
++		stack_thread() = default;
++		explicit stack_thread(std::function<void()> fn) {
++			auto *heap_fn = new std::function<void()>(std::move(fn));
++			pthread_attr_t attr;
++			pthread_attr_init(&attr);
++			pthread_attr_setstacksize(&attr, std::size_t(64) * 1024 * 1024); // 64 MB
++			int rc = pthread_create(&_t, &attr, &stack_thread::_trampoline, heap_fn);
++			pthread_attr_destroy(&attr);
++			if (rc != 0) { delete heap_fn;
++				throw std::runtime_error("stack_thread: pthread_create failed"); }
++			_joined = false;
++		}
++		stack_thread(const stack_thread &) = delete;
++		stack_thread &operator=(const stack_thread &) = delete;
++		void join() { if (!_joined) { pthread_join(_t, nullptr); _joined = true; } }
++		~stack_thread() { join(); }
++	};
++	// -----------------------------------------------------------------------------
+ 
+ 	class thread_pool {
+ 	public:
+@@ -146,7 +186,7 @@
+ 		void _init_thread();
+ 
+ 		std::atomic_uint _threads_busy;
+-		std::vector< std::unique_ptr<std::thread> > _threads;
++		std::vector< std::unique_ptr<stack_thread> > _threads;
+ 		std::vector< std::shared_ptr<std::atomic_bool> > _threads_stop;
+ 		std::queue< std::function<void()> > _tasks;
+ 		std::mutex _mutex;
+@@ -348,7 +388,7 @@
+ 				lock.lock();
+ 			}
+ 		};
+-		_threads.emplace_back(new std::thread(f));
++		_threads.emplace_back(new stack_thread(f));
+ 	}
+ 
+ 

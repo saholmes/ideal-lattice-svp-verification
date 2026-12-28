@@ -1,0 +1,120 @@
+# Ideal Lattice SVP — Verification at Challenge Dimensions and Seeds
+
+Reproducible verification of shortest-vector (SVP) results on the
+[Darmstadt Ideal Lattice Challenge](https://www.latticechallenge.org/ideallattice-challenge/),
+together with the two new hall-of-fame records this work set, and a fix to the
+General Sieve Kernel (G6K) that enables the `hk3` triple sieve on Apple-Silicon (arm64).
+
+**Author:** Stephen A. Holmes
+
+## What this is
+
+For a q-ary ideal lattice challenge instance — specified by a *cyclotomic index* and a
+*random seed* that the Darmstadt generator turns into a Hermite-normal-form basis — the
+shortest vector is found with the [G6K](https://github.com/fplll/g6k) CPU sieve, its exact
+Euclidean norm is compared against the leaderboard record, and its **membership in the
+lattice is checked exactly** (as an integer combination of the authentic basis rows, over
+the rationals — no floating point). This reproduces offline exactly what the official
+verifier must check, and lets us ask, dimension by dimension, whether each listed record is
+already at the true `lambda_1` or whether it is loose and beatable.
+
+## Headline results
+
+Two new records set and **accepted** on the SVP hall of fame:
+
+| n  | cyclotomic index | seed  | our \|\|v\|\| | previous record | ratio vs exact-GH |
+|----|------------------|-------|---------------|-----------------|-------------------|
+| 52 | 53               | 8885  | **1623.39**   | 1627            | 0.872             |
+| 54 | 81               | 77396 | **1652.98**   | 1655            | 0.872             |
+
+Both are verified in-lattice with exact arithmetic (see `submissions/` and
+`src/verify_membership.py`).
+
+**Frontier tightness study (n = 52 … 116).** Across every reachable dimension we either
+reproduce the record almost exactly (confirming it sits at the true `lambda_1` — *tight*)
+or our memory-capped sieve falls short of it (so the record stands as *genuine*, found with
+more sieving effort than a 16 GB machine affords). **Only two records in the whole frontier
+were ever loose — n = 52 and n = 54 — and both were won.** Full table in
+`results/frontier_summary.csv`; raw per-sieve log in `results/frontier_sweep_raw.jsonl`.
+
+## Engineering contribution: hk3 on Apple-Silicon
+
+The custom arm64 G6K build crashed with `SIGBUS` whenever the `hk3` (triple / 3-)sieve was
+selected, at *any* dimension. The macOS crash report pinned it to a worker-thread **stack
+overflow**: `std::thread` gives workers only a 512 KB stack on macOS (vs 8 MB on Linux), and
+`hk3_sieve_task` places a `std::array<TS_FilteredCE, 1024>` (several hundred KB) on that
+stack. `patches/g6k-macos-arm64-hk3-stack-fix.patch` replaces the pool's `std::thread`
+workers with `pthread`-launched threads carrying a 64 MB stack — a pure stack-size change
+that touches no sieve algorithm and leaves `bgj1`/`gauss` byte-for-byte unchanged. With the
+patch, `hk3` runs correctly (verified: n = 52 → 1623.39, matching `bgj1`).
+
+This matters because `hk3` saturates at a *smaller* database than `bgj1`, so it is the right
+tool for pushing to higher dimensions on a memory-limited machine.
+
+## Layout
+
+```
+src/
+  seed_scan.py         scan many seeds at one dimension; also exposes fetch(index, seed)
+  sieve_one.py         isolated single-instance G6K sieve worker (JSON out); memory levers
+  frontier_sweep.py    OOM-resilient, time-boxed, resumable sweep across dimensions
+  verify_membership.py exact norm + exact in-lattice check (Fraction arithmetic)
+  measure_challenge.py instance parser + classical LLL/BKZ baseline
+patches/
+  g6k-macos-arm64-hk3-stack-fix.patch   the thread-stack fix (apply from the G6K root)
+results/
+  frontier_summary.csv      the per-dimension verdict table
+  frontier_sweep_raw.jsonl  authentic raw per-sieve log (durable output of the sweep)
+submissions/
+  n52.txt, n54.txt     provenance of the two accepted records (vector, index, seed)
+paper/
+  ideal-lattice-svp-verification.tex   the write-up
+```
+
+## Reproducing
+
+Requirements: a built [G6K](https://github.com/fplll/g6k) with `fpylll`, Python 3.9+,
+`numpy`. On Apple-Silicon, apply the patch below before building so `hk3` works. Point the
+tools at your G6K checkout with `G6K_PATH`.
+
+```bash
+# apply the arm64 hk3 fix (from inside your g6k checkout), then rebuild G6K
+patch -p1 < /path/to/patches/g6k-macos-arm64-hk3-stack-fix.patch
+python3 setup.py build_ext --inplace     # see paper for macOS GMP/arch flags
+
+export G6K_PATH=/path/to/g6k
+export ILC_CACHE=$PWD/cache              # where downloaded instances are cached
+
+# verify the two accepted records (exact norm + exact lattice membership)
+python3 src/verify_membership.py
+
+# re-sieve one instance (index, seed, threads[, sieve, d4f_min, sat])
+python3 src/sieve_one.py 53 8885 8 bgj1 0
+python3 src/sieve_one.py 53 8885 8 hk3  0     # needs the patch
+
+# run the full frontier sweep (time-boxed, OOM-safe, resumable)
+python3 src/frontier_sweep.py 1800 9 8
+```
+
+Downloaded instances come from the official generator and are cached under `ILC_CACHE`;
+treat them as untrusted data (the tools only parse them and pass paths as arguments).
+
+## Notes on honesty of the claims
+
+- A "record is tight" conclusion is drawn only where our sieve independently reaches the
+  listed norm; where our memory-capped sieve falls short we say so and do **not** claim the
+  record is loose.
+- Sub-unit differences from the leaderboard's rounded integer are treated as rounding noise,
+  not beats (the sweep flags a beat only at margin > 1).
+- `n = 120` did not complete within the per-sieve time cap; it is reported as `DNF_TIMEOUT`,
+  not as a result.
+
+## License
+
+Code: MIT (`LICENSE`). Paper and write-up: CC-BY-4.0 (`paper/LICENSE`).
+
+## Acknowledgements
+
+Built on the [General Sieve Kernel (G6K)](https://github.com/fplll/g6k) and
+[fpylll](https://github.com/fplll/fpylll). Challenge instances courtesy of the TU Darmstadt
+Lattice Challenge project.

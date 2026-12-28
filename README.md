@@ -49,7 +49,12 @@ that touches no sieve algorithm and leaves `bgj1`/`gauss` byte-for-byte unchange
 patch, `hk3` runs correctly (verified: n = 52 → 1623.39, matching `bgj1`).
 
 This matters because `hk3` saturates at a *smaller* database than `bgj1`, so it is the right
-tool for pushing to higher dimensions on a memory-limited machine.
+tool for pushing to higher dimensions on a memory-limited machine. In practice the full
+(uncapped) `hk3` sieve reaches **n ≈ 104** on this 16 GB host — a full n=100 sieve fits in
+5.7 GB, n=102 in 7.5 GB, n=104 in 10.1 GB — where plain `bgj1` already exhausts memory around
+n=106. The climb resolved the previously-open n=102 record as *tight* (full sieve 2495.57,
+verified in-lattice). Beyond n≈104 the full sieve is bounded by RAM, not by the sieve; see
+`results/hk3_climb_results.jsonl` and `src/hk3_climb.py`.
 
 ## Layout
 
@@ -58,6 +63,7 @@ src/
   seed_scan.py         scan many seeds at one dimension; also exposes fetch(index, seed)
   sieve_one.py         isolated single-instance G6K sieve worker (JSON out); memory levers
   frontier_sweep.py    OOM-resilient, time-boxed, resumable sweep across dimensions
+  hk3_climb.py         full (uncapped) hk3 climb beyond n=100 with an RSS watchdog
   verify_membership.py exact norm + exact in-lattice check (Fraction arithmetic)
   measure_challenge.py instance parser + classical LLL/BKZ baseline
 patches/
@@ -65,6 +71,8 @@ patches/
 results/
   frontier_summary.csv      the per-dimension verdict table
   frontier_sweep_raw.jsonl  authentic raw per-sieve log (durable output of the sweep)
+  hk3_climb_results.jsonl   full-hk3 climb log (n=102 tight, n=104 tight, memory ceiling)
+  hk3_n100_headtohead.json  hk3-vs-bgj1 at n=100 (full hk3 in 5.7 GB vs bgj1 OOM)
 submissions/
   n52.txt, n54.txt     provenance of the two accepted records (vector, index, seed)
 paper/

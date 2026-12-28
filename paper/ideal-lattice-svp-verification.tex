@@ -137,8 +137,10 @@ the record stands as \emph{genuine}. Sub-unit differences are rounding noise, no
 
 \begin{longtable}{rrrrlll}
 \caption{Frontier re-sieve. ``ratio'' is $\|v\|/\mathrm{GH}$. For $n>96$ the sieve is
-\texttt{bgj1} with a dims-for-free floor and saturation $0.40$; such rows are upper bounds on
-$\lambda_1$.}\label{tab:frontier}\\
+\texttt{bgj1} with a dims-for-free floor and saturation $0.40$ (an upper bound on
+$\lambda_1$) unless marked ``full \texttt{hk3}'', which is an uncapped triple sieve (exact up
+to the sieve's own quality) enabled by the patch of
+Section~\ref{sec:fix}.}\label{tab:frontier}\\
 \toprule
 $n$ & index & seed & best $\|v\|$ & ratio & record & verdict \\
 \midrule
@@ -160,9 +162,9 @@ $n$ & index & seed & best $\|v\|$ & ratio & record & verdict \\
 88 & 89 & 3012 & 2366.63 & 0.988 & 2367 & tight \\
 92 & 188 & 3057 & 2366.99 & 0.969 & 2367 & tight \\
 96 & 336 & 0 & 2407.90 & 0.964 & 2408 & tight \\
-100 & 202 & 3029 & 2487.09 & 0.982 & 2483 & tight \\
-102 & 103 & 325 & 2543.17 & 0.992 & 2496 & genuine (capped short) \\
-104 & 318 & 3010 & 2489.35 & 0.963 & 2489 & tight \\
+100 & 202 & 3029 & 2483.20 & 0.980 & 2483 & tight (full \texttt{hk3}, 5.7\,GB) \\
+102 & 103 & 325 & 2495.57 & 0.973 & 2496 & tight (full \texttt{hk3}, 7.5\,GB) \\
+104 & 318 & 3010 & 2489.35 & 0.963 & 2489 & tight (full \texttt{hk3}, 10.1\,GB) \\
 108 & 378 & 103 & 3123.49 & 1.186 & 2433 & genuine (capped short) \\
 110 & 121 & 3000 & 2634.87 & 0.991 & 2635 & tight \\
 112 & 113 & 3 & 3224.28 & 1.205 & 2657 & genuine (capped short) \\
@@ -187,6 +189,17 @@ accurate than the dims-for-free \texttt{bgj1} workaround at the same dimension (
 Table~\ref{tab:frontier}): the uncapped triple sieve lands essentially on the record
 ($2483$), confirming it tight without trading away accuracy for memory. \texttt{hk3} is thus
 the natural route to push further on the same hardware.
+
+Climbing the full \texttt{hk3} sieve upward bears this out. At $n=102$ it completes at a
+$7.5$\,GB peak and reaches $\|v\|=2495.57$ ($0.973\,\mathrm{GH}$, verified in-lattice),
+\emph{resolving} a record that the dims-for-free \texttt{bgj1} workaround had left open (that
+run reached only $2543$); $n=102$ thus moves from ``genuine (capped short)'' to confirmed
+tight. At $n=104$ the full sieve completes at a $10.1$\,GB peak and reproduces the record
+exactly ($2489.35$, in-lattice). A full $n=104$ sieve needs more than $9$\,GB---it is killed
+under a $9$\,GB watchdog but succeeds under $12$\,GB---so on this $16$\,GB machine the
+full-sieve frontier reaches $n\approx104$, now bounded by raw memory rather than by any
+sieve defect. The practical lesson is that with \texttt{hk3} working, the ceiling is set by
+RAM, and a larger-memory or GPU host would extend it directly.
 
 \section{Limitations}
 Results are relative to one $16$\,GB CPU host; higher dimensions are memory- rather than

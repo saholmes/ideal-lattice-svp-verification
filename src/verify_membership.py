@@ -11,7 +11,7 @@ exact arithmetic (no floating point; q can be ~500+ bits):
 A claim is only credible if membership holds AND the exact norm is below the record.
 This reproduces, offline, exactly what the Darmstadt verifier must check.
 
-By default it verifies the two records this project set (n=52, n=54). Pass a JSONL file
+By default it verifies the three records this project set (n=52, n=54, n=102). Pass a JSONL file
 (one object per line with keys: index, seed, record, vector) to verify other candidates:
     python verify_membership.py candidates.jsonl
 
@@ -30,7 +30,7 @@ if os.environ.get("G6K_PATH"):
 from seed_scan import fetch
 from measure_challenge import parse_instance
 
-# The two hall-of-fame records set by this project (dim, index, seed, previous_record, vector).
+# The three hall-of-fame records set by this project (dim, index, seed, previous_record, vector).
 RECORDS = [
     (52, 53, 8885, 1627,
      [98, 215, -224, 36, -461, -87, -93, 105, -115, -160, -66, 131, 22, -132, -439, 35,
@@ -42,6 +42,14 @@ RECORDS = [
       -394, 19, -97, -232, 238, -101, -78, -135, 213, 45, 210, 36, 38, 231, 235, -428, 17,
       210, 274, -299, 204, 175, -284, -267, -310, 161, 237, 54, -95, 363, 34, -22, 148,
       156, 64, -291, -187, -236]),
+    (102, 103, 380, 2496,
+     [-6, 108, 117, 362, 99, -129, -224, -232, -322, 359, 92, -250, 267, -117, -553, -202,
+      148, 256, 287, 89, -320, -394, -479, 11, 181, -248, 245, -402, -59, -52, -8, 250,
+      -457, 73, -93, -267, 421, -118, 256, -69, -11, -400, -40, -117, -52, -188, 244, -156,
+      178, -720, -78, 201, 87, -58, -132, 259, -189, 223, -199, -34, -8, 137, -129, -143,
+      -271, 474, 107, 320, 61, -72, 291, -103, -84, -287, -278, 437, -153, 346, 340, 34,
+      224, 429, -266, -19, 151, -206, 23, -74, 188, 28, -236, 452, 51, 110, -27, -183, 362,
+      -281, 34, -165, -367, -94]),
 ]
 
 

@@ -14,7 +14,7 @@
         frame=single, framesep=4pt, backgroundcolor=\color{black!3}}
 
 \title{Verifying Shortest-Vector Results on the Darmstadt Ideal Lattice
-Challenge: Two New Records and a Frontier-Wide Tightness Study}
+Challenge: Three New Records and a Frontier-Wide Tightness Study}
 \author{Stephen A. Holmes}
 \date{December 2026}
 
@@ -28,15 +28,21 @@ Darmstadt Ideal Lattice Challenge. For each challenge instance---specified by a
 $q$-ary Hermite-normal-form (HNF) basis---we find a short vector with the General Sieve
 Kernel (G6K) CPU sieve, compare its exact Euclidean norm against the published record, and
 check its lattice membership \emph{exactly} as an integer combination of the authentic basis
-rows. Two consequences follow. First, we set and had accepted two new hall-of-fame records,
-at dimensions $n=52$ ($\|v\|=1623.39$, improving $1627$) and $n=54$ ($\|v\|=1652.98$,
-improving $1655$). Second, re-sieving the frontier $n=52,\dots,116$ shows that every other
-reachable record is either reproduced almost exactly (confirming it sits at the true
-$\lambda_1$) or lies beyond the reach of a memory-capped sieve on a $16$\,GB machine (so it
-stands as genuine); only the two records above were ever loose, and both were won. Along the
-way we identify and fix a stack-overflow bug that disabled the \texttt{hk3} triple sieve on
-Apple-Silicon G6K builds, and we describe an out-of-memory-resilient, resumable sweep
-harness. All code, the patch, raw logs, and record provenance are released.
+rows. We set and had accepted three new hall-of-fame records, by two distinct mechanisms.
+Two are \emph{loose-holder} wins---re-sieving the previous holder's own instance to a shorter
+vector than the posted norm---at dimensions $n=52$ ($\|v\|=1623.39$, improving $1627$) and
+$n=54$ ($\|v\|=1652.98$, improving $1655$). Re-sieving the frontier $n=52,\dots,116$ shows
+such loose holders are nearly exhausted: every other reachable record is either reproduced
+almost exactly (confirming it sits at the true $\lambda_1$) or lies beyond a memory-capped
+sieve on a $16$\,GB machine (so it stands as genuine). The third record exploits a different
+opening. Because eligibility is per \emph{dimension} and every $(\text{index},\text{seed})$
+is a valid instance at the dimension, a \emph{seed hunt} scans seeds for an instance whose
+$\lambda_1$ is genuinely shorter than the holder's; at $n=102$ the holder's instance is tight
+at $2495.57$, yet a different seed yields $\|v\|=2456.80$ ($0.955\,\mathrm{GH}$), beating the
+per-dimension record of $2496$. Along the way we identify and fix a stack-overflow bug that
+disabled the \texttt{hk3} triple sieve on Apple-Silicon G6K builds, and we describe an
+out-of-memory-resilient, resumable sweep harness. All code, the patch, raw logs, and record
+provenance are released.
 \end{abstract}
 
 \section{The challenge}
@@ -111,21 +117,28 @@ returns $1623.39$, matching \texttt{bgj1}. The one-file patch is in \texttt{patc
 
 \section{Results}
 
-\subsection{Two new records}
-Both were accepted on the SVP hall of fame and verified in-lattice with exact arithmetic:
+\subsection{Three new records}\label{sec:records}
+All three were accepted on the SVP hall of fame and verified in-lattice with exact arithmetic:
 \begin{center}
-\begin{tabular}{rrrrrr}
+\begin{tabular}{rrrrrrl}
 \toprule
-$n$ & index & seed & $\|v\|$ & previous & $\|v\|/\mathrm{GH}$ \\
+$n$ & index & seed & $\|v\|$ & previous & $\|v\|/\mathrm{GH}$ & mechanism \\
 \midrule
-52 & 53 & 8885  & \textbf{1623.39} ($\|v\|^2=2635397$) & 1627 & 0.872 \\
-54 & 81 & 77396 & \textbf{1652.98} ($\|v\|^2=2732347$) & 1655 & 0.872 \\
+52  & 53  & 8885  & \textbf{1623.39} ($\|v\|^2=2635397$) & 1627 & 0.872 & loose holder \\
+54  & 81  & 77396 & \textbf{1652.98} ($\|v\|^2=2732347$) & 1655 & 0.872 & loose holder \\
+102 & 103 & 380   & \textbf{2456.80} ($\|v\|^2=6035865$) & 2496 & 0.955 & seed hunt \\
 \bottomrule
 \end{tabular}
 \end{center}
-The $n=54$ record was found by re-sieving the \emph{previous holder's own instance} (same
-seed $77396$): the listed $1655$ was not $\lambda_1$, and a deeper sieve of the same lattice
-reached the true shortest vector.
+The $n=52$ and $n=54$ records were found by re-sieving the \emph{previous holder's own
+instance} (for $n=54$, the same seed $77396$): the listed norm was not $\lambda_1$, and a
+deeper sieve of the same lattice reached the true shortest vector.
+
+The $n=102$ record is of a different kind and is discussed in
+Section~\ref{sec:seedhunt}: the holder's own instance is tight (Table~\ref{tab:frontier}
+confirms $\lambda_1 = 2495.57$ for seed $325$), so the win came not from sieving that lattice
+harder but from a \emph{different} valid instance at the same dimension---seed $380$, whose
+$\lambda_1$ is genuinely shorter.
 
 \subsection{Frontier tightness, $n=52\dots116$}
 Table~\ref{tab:frontier} re-sieves each reachable dimension. We adopt a deliberately
@@ -175,8 +188,35 @@ $n$ & index & seed & best $\|v\|$ & ratio & record & verdict \\
 \end{longtable}
 
 \noindent The conclusion is uniform: across the entire reachable frontier, exactly two
-records were ever loose---$n=52$ and $n=54$---and both are now held. Every other record is
-confirmed tight or stands as genuine beyond a memory-capped sieve's reach.
+\emph{holder} instances were ever loose---$n=52$ and $n=54$---and both are now held. Every
+other holder instance is confirmed tight or stands as genuine beyond a memory-capped sieve's
+reach. The row for $n=102$ (seed $325$, tight at $2495.57$) is a holder instance in this
+sense; the $n=102$ record was nonetheless won, on a different seed, by the seed hunt of
+Section~\ref{sec:seedhunt}.
+
+\subsection{Winning a tight dimension: the seed hunt}\label{sec:seedhunt}
+Once loose holders are exhausted, a second opening remains. The hall of fame is eligible per
+\emph{dimension}: a vector qualifies if it is strictly shorter than the dimension's current
+entry, whatever instance it comes from. Each $(\text{index},\text{seed})$ is a fresh valid
+instance at that dimension, and different seeds give lattices with different $\lambda_1$. So
+even when the current holder's instance is tight, a \emph{different} seed may have a shorter
+$\lambda_1$ and thus a shorter in-lattice vector. A seed hunt scans seeds at a fixed index,
+sieving each isolated instance under the same memory-safe harness as the sweep, and flags any
+in-lattice vector below the record. A capped sieve can only \emph{miss} a marginal beat (a
+false negative), never produce a false positive: the sieve emits an actual lattice vector,
+and the exact verifier re-checks membership and norm before any claim.
+
+This pays off at the softest \emph{reachable} dimension---one whose current holder seed is
+small, indicating the dimension has been lightly scanned. At $n=102$ the holder seed is $325$
+(small; by contrast records elsewhere sit at seeds in the tens of thousands). Scanning from
+seed $326$ upward, the $55$th fresh seed, $380$, produced an instance with
+$\|v\|=2456.80$ ($0.955\,\mathrm{GH}$), $39.2$ below the record $2496$---verified in-lattice
+by exact integer reconstruction against the authentic seed-$380$ basis. Two ingredients make
+the screen trustworthy. First, calibration: on the holder's seed $325$ the fast screen
+($d_{4f}=8$ \texttt{bgj1}) returns exactly the full sieve's $2495.57$, so the capped screen
+reaches the true $\lambda_1$ at this dimension with no blind spot. Second, the per-seed cost
+is small ($\approx\!420$\,s, $\approx\!2.5$\,GB peak), so a few hundred seeds run unattended
+within the memory budget. The driver is \texttt{src/seed\_hunt.py}.
 
 \subsection{Reach and the memory wall}
 On the $16$\,GB test machine, exact \texttt{bgj1} exhausts memory around $n\approx106$. The
@@ -219,9 +259,9 @@ proving $\lambda_1$ exactly requires an exact-SVP solver, which is out of scope 
 with a dims-for-free floor are upper bounds on $\lambda_1$ and are read accordingly.
 
 \section{Reproducibility}
-The repository provides the sieve worker, the scan and sweep drivers, the exact verifier,
-the classical LLL/BKZ baseline, the arm64 patch, the raw per-sieve log, and the provenance
-of both records. Challenge instances are re-fetched from the official generator and cached
+The repository provides the sieve worker, the scan, sweep, and seed-hunt drivers, the exact
+verifier, the classical LLL/BKZ baseline, the arm64 patch, the raw per-sieve log, and the
+provenance of all three records. Challenge instances are re-fetched from the official generator and cached
 locally; they are treated as untrusted input (parsed only, paths passed as arguments). Build
 notes for the Apple-Silicon G6K (single-arch \texttt{arm64}, Homebrew GMP on the link path)
 are in the repository README.

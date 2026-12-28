@@ -6,8 +6,10 @@
 \usepackage{hyperref}
 \usepackage{xcolor}
 \usepackage{listings}
+\usepackage{microtype}
 \hypersetup{colorlinks=true, linkcolor=blue!55!black, urlcolor=blue!55!black,
             citecolor=blue!55!black}
+\emergencystretch=3em  % absorb unbreakable long \texttt identifiers without margin overrun
 \lstset{basicstyle=\ttfamily\small, columns=fullflexible, breaklines=true,
         frame=single, framesep=4pt, backgroundcolor=\color{black!3}}
 
@@ -177,10 +179,14 @@ confirmed tight or stands as genuine beyond a memory-capped sieve's reach.
 On the $16$\,GB test machine, exact \texttt{bgj1} exhausts memory around $n\approx106$. The
 dims-for-free/saturation path extends the reach to $n=116$ with no out-of-memory event
 (the $9$\,GB watchdog never fired; $n=120$ stopped only on the time cap). The \texttt{hk3}
-triple sieve, re-enabled by the patch of Section~\ref{sec:fix}, saturates at a smaller
-database and is the natural route to push further on the same hardware; a direct
-\texttt{hk3}-versus-\texttt{bgj1} comparison at the dimensions where \texttt{bgj1} first
-exhausts memory is in progress.
+triple sieve, re-enabled by the patch of Section~\ref{sec:fix}, is the decisive lever here:
+at $n=100$---where \emph{plain} \texttt{bgj1} exhausts memory---\texttt{hk3} completes a
+\emph{full} sieve (no dims-for-free) at a peak resident set of only $5.7$\,GB in $1025$\,s,
+returning $\|v\|=2483.20$ ($0.980\,\mathrm{GH}$). This is both more memory-efficient and more
+accurate than the dims-for-free \texttt{bgj1} workaround at the same dimension ($2487.09$,
+Table~\ref{tab:frontier}): the uncapped triple sieve lands essentially on the record
+($2483$), confirming it tight without trading away accuracy for memory. \texttt{hk3} is thus
+the natural route to push further on the same hardware.
 
 \section{Limitations}
 Results are relative to one $16$\,GB CPU host; higher dimensions are memory- rather than

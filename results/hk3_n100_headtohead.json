@@ -1,0 +1,11 @@
+{
+  "experiment": "hk3 vs bgj1 at n=100 (index 202, seed 3029), after the arm64 stack-fix patch",
+  "note": "plain bgj1 at n=100 OOM-kills a 16 GB machine; the dims-for-free bgj1 workaround fits under 9 GB but caps accuracy (2487.09). hk3 does a FULL sieve (no dims-for-free) in 5.7 GB peak and is also more accurate.",
+  "hk3_full_sieve": {"n": 100, "index": 202, "seed": 3029, "sieve": "hk3", "d4f_min": 0,
+    "norm": 2483.1971327303036, "ratio_vs_exact_GH": 0.9800328376433385,
+    "secs": 1025.5, "peak_rss_mb": 5688, "threads": 8},
+  "bgj1_d4f_workaround": {"n": 100, "sieve": "bgj1", "d4f_min": 14, "sat": 0.40,
+    "norm": 2487.09, "ratio_vs_exact_GH": 0.9816},
+  "leaderboard_record": 2483,
+  "conclusion": "hk3 full sieve lands on the record (2483.20 ~ 2483): record confirmed tight with an uncapped sieve, at lower memory than bgj1 and higher accuracy than the capped bgj1."
+}

@@ -12,7 +12,8 @@ dim,cyclotomic_index,seed,best_lambda1,ratio_vs_exact_GH,kernel,leaderboard_reco
 88,89,3012,2366.63,0.9881,bgj1,2367,TIGHT,best ~ record
 92,188,3057,2366.99,0.9689,bgj1,2367,TIGHT,best ~ record
 96,336,0,2407.90,0.9644,bgj1,2408,TIGHT,canonical seed 0 reproduces record
-100,202,3029,2487.09,0.9816,bgj1+d4f(14)+sat(0.40),2483,TIGHT,memory-capped sieve lands at record
+100,202,3029,2487.09,0.9816,bgj1+d4f(14)+sat(0.40),2483,TIGHT,memory-capped sieve lands near record
+100,202,3029,2483.20,0.9800,hk3(full d4f=0),2483,TIGHT,full triple sieve 5.7GB peak lands ON record (see hk3_n100_headtohead.json)
 102,103,325,2543.17,0.9920,bgj1+d4f(14)+sat(0.40),2496,GENUINE,capped sieve falls short; record stands
 104,318,3010,2489.35,0.9630,bgj1+d4f(15)+sat(0.40),2489,TIGHT,memory-capped sieve lands at record
 108,378,103,3123.49,1.1859,bgj1+d4f(15)+sat(0.40),2433,GENUINE,capped sieve well short; record stands

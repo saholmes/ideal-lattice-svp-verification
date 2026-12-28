@@ -13,3 +13,8 @@ build/
 .idea/
 # tooling artifacts
 .claude-flow/
+*.aux
+*.log
+*.out
+*.bbl
+*.blg

@@ -53,7 +53,10 @@ tool for pushing to higher dimensions on a memory-limited machine. In practice t
 (uncapped) `hk3` sieve reaches **n ≈ 104** on this 16 GB host — a full n=100 sieve fits in
 5.7 GB, n=102 in 7.5 GB, n=104 in 10.1 GB — where plain `bgj1` already exhausts memory around
 n=106. The climb resolved the previously-open n=102 record as *tight* (full sieve 2495.57,
-verified in-lattice). Beyond n≈104 the full sieve is bounded by RAM, not by the sieve; see
+verified in-lattice). A full n=106 sieve (~10 GB working set) does **not** fit even at a
+12 GB cap — it thrashes on swap — so the full-sieve ceiling here is n≈104, bounded by RAM,
+not by the sieve. (Caveat learned: an RSS watchdog misses swap-thrashing, because the OS
+pages the working set out and resident memory collapses.) See
 `results/hk3_climb_results.jsonl` and `src/hk3_climb.py`.
 
 ## Layout

@@ -7,7 +7,14 @@ exact norm, peak RSS, and time; the watchdog records a DNF_oom for the first dim
 longer fits -- the honest full-sieve ceiling on a given machine. Durable JSONL; resumable.
 
 Measured on a 16 GB Apple M4 (threads=8): full hk3 fits to n=102 under a 9 GB cap
-(7.5 GB peak) and to n=104 under a 12 GB cap (10.1 GB peak); n=104 needs >9 GB.
+(7.5 GB peak) and to n=104 under a 12 GB cap (10.1 GB peak); n=104 needs >9 GB. A full n=106
+sieve (~10 GB working set) does NOT fit: it thrashes on swap and the process gets stuck.
+
+WATCHDOG CAVEAT: the RSS guard below does NOT catch swap-thrashing -- when a job overruns
+physical RAM the OS pages its working set OUT, so resident memory (what `ps -o rss=` reports)
+collapses while the true footprint stays huge, and the cap never trips. The reliable guard is
+to size the job to fit physical RAM with headroom (full hk3 => n<=104 on 16 GB); watching
+`sysctl vm.swapusage` growth is a secondary signal.
 
 Usage: hk3_climb.py [cap_seconds=3600] [rss_gb=12] [threads=8]
 Environment: G6K_PATH / ILC_CACHE as in the other tools.

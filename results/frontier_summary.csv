@@ -18,6 +18,7 @@ dim,cyclotomic_index,seed,best_lambda1,ratio_vs_exact_GH,kernel,leaderboard_reco
 102,103,325,2495.57,0.9734,hk3(full d4f=0),2496,TIGHT,full triple sieve 7.5GB peak resolves it (0.43 under rounded record = noise); in-lattice verified
 104,318,3010,2489.35,0.9630,bgj1+d4f(15)+sat(0.40),2489,TIGHT,memory-capped sieve lands at record
 104,318,3010,2489.35,0.9630,hk3(full d4f=0),2489,TIGHT,full triple sieve 10.1GB peak (needs >9GB; DNF at 9GB cap) confirms record; in-lattice verified
+106,107,0,,,hk3(full d4f=0),2530,DNF_SWAP_THRASH,full sieve ~10GB working set > 16GB phys -> swap thrash (stuck 49min); full-sieve CEILING = n=104 (seed 0 probe)
 108,378,103,3123.49,1.1859,bgj1+d4f(15)+sat(0.40),2433,GENUINE,capped sieve well short; record stands
 110,121,3000,2634.87,0.9911,bgj1+d4f(15)+sat(0.40),2635,TIGHT,memory-capped sieve lands at record
 112,113,3,3224.28,1.2048,bgj1+d4f(16)+sat(0.40),2657,GENUINE,capped sieve short; record stands

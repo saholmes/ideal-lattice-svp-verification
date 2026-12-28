@@ -165,6 +165,7 @@ $n$ & index & seed & best $\|v\|$ & ratio & record & verdict \\
 100 & 202 & 3029 & 2483.20 & 0.980 & 2483 & tight (full \texttt{hk3}, 5.7\,GB) \\
 102 & 103 & 325 & 2495.57 & 0.973 & 2496 & tight (full \texttt{hk3}, 7.5\,GB) \\
 104 & 318 & 3010 & 2489.35 & 0.963 & 2489 & tight (full \texttt{hk3}, 10.1\,GB) \\
+106 & 107 & 0 & --- & --- & 2530 & full \texttt{hk3} thrashes ($>16$\,GB); seed-0 probe \\
 108 & 378 & 103 & 3123.49 & 1.186 & 2433 & genuine (capped short) \\
 110 & 121 & 3000 & 2634.87 & 0.991 & 2635 & tight \\
 112 & 113 & 3 & 3224.28 & 1.205 & 2657 & genuine (capped short) \\
@@ -200,6 +201,16 @@ under a $9$\,GB watchdog but succeeds under $12$\,GB---so on this $16$\,GB machi
 full-sieve frontier reaches $n\approx104$, now bounded by raw memory rather than by any
 sieve defect. The practical lesson is that with \texttt{hk3} working, the ceiling is set by
 RAM, and a larger-memory or GPU host would extend it directly.
+
+A full $n=106$ sieve confirms the ceiling from the other side: its working set
+($\approx10$\,GB) plus the system exceeds $16$\,GB of physical RAM, so even under a $12$\,GB
+cap the process does not run---it falls into swap and thrashes (stuck, $\approx0\%$ CPU, no
+progress). Notably the RSS watchdog does \emph{not} fire in this regime, because the operating
+system pages the working set \emph{out}: resident memory collapses (to a few hundred MB) while
+the true footprint stays at $10$\,GB. A robust memory guard for sieving must therefore watch
+swap usage (or detect an uninterruptible, near-zero-CPU process whose reported memory
+approaches physical RAM), not resident set size alone; or, more simply, size the job so its
+working set fits physical RAM with headroom.
 
 \section{Limitations}
 Results are relative to one $16$\,GB CPU host; higher dimensions are memory- rather than

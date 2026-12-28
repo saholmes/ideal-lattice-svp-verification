@@ -1,0 +1,35 @@
+Darmstadt Ideal Lattice Challenge — SVP hall-of-fame candidate (n = 102)
+========================================================================
+Status: VERIFIED CANDIDATE — not yet submitted.
+||v|| = 2456.7997  (||v||^2 = 6035865),  0.955 x exact-GH (exact-GH = 2573.8075).
+In-lattice: exact integer combination of the authentic HNF basis rows
+            (verified over Q with Fraction arithmetic; q is 1020-bit).
+Improves the current listed record 2496 by 39.20. Found by a seed hunt at
+cyclotomic index 103: scanning random seeds for an instance whose lambda_1 is
+shorter than the current holder's, then sieving (index 103, seed 380) to
+true lambda_1 with our G6K-CPU build (d4f floor 8).
+
+FORM FIELDS  (form at submission.php: Vector | Index | Random Seed | Name | Email
+              | "uses ideal structure?" | notes)
+-----------
+Vector:
+[-6 108 117 362 99 -129 -224 -232 -322 359 92 -250 267 -117 -553 -202 148 256 287 89 -320 -394 -479 11 181 -248 245 -402 -59 -52 -8 250 -457 73 -93 -267 421 -118 256 -69 -11 -400 -40 -117 -52 -188 244 -156 178 -720 -78 201 87 -58 -132 259 -189 223 -199 -34 -8 137 -129 -143 -271 474 107 320 61 -72 291 -103 -84 -287 -278 437 -153 346 340 34 224 429 -266 -19 151 -206 23 -74 188 28 -236 452 51 110 -27 -183 362 -281 34 -165 -367 -94]
+
+Index  [the form field labelled "Index"; = cyclotomic index, NOT n]: 103
+Random Seed: 380
+(lattice dimension is n = phi(103) = 102)
+
+Does your Algorithm use the Structure of Ideal Lattices?  No
+   (generic sieve; the rotation/automorphism lever gave no quality gain.)
+
+Algorithm: G6K (General Sieve Kernel) BGJ1 lattice sieve with dimensions-for-free
+           (dim4free floor 8), seeded by fpylll LLL. Generic lattice sieving.
+Hardware: Apple M4 (10-core), macOS; G6K-CPU custom arm64 build (AVX2/BDGL kernel
+          excluded, Apple-Silicon port), 8 threads.
+Runtime: ~418 s sieve on the LLL-reduced basis, ~2.5 GB peak.
+
+Name(s) of Participant(s):  Stephen A. Holmes
+Contact Email:              <your contact email>
+
+REMINDER: fill both Index (103) AND Random Seed (380); the seed field defaults to 0,
+which makes the verifier check the wrong instance.

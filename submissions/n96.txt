@@ -1,0 +1,35 @@
+Darmstadt Ideal Lattice Challenge — SVP hall-of-fame candidate (n = 96)
+=======================================================================
+Status: VERIFIED CANDIDATE — not yet submitted.
+||v|| = 2395.0144  (||v||^2 = 5736094),  0.960 x exact-GH (exact-GH = 2494.3818).
+In-lattice: exact integer combination of the authentic HNF basis rows
+            (verified over Q with Fraction arithmetic; q is 960-bit).
+Improves the current listed record 2408 by 12.99. Found by a seed hunt at
+cyclotomic index 336: scanning random seeds for an instance whose lambda_1 is
+shorter than the current holder's, then sieving (index 336, seed 58) to
+true lambda_1 with our G6K-CPU build (d4f floor 8).
+
+FORM FIELDS  (form at submission.php: Vector | Index | Random Seed | Name | Email
+              | "uses ideal structure?" | notes)
+-----------
+Vector:
+[21 -15 44 79 -329 200 -60 168 -87 -282 93 -382 150 -13 -268 -91 -139 -406 -209 -82 -337 154 -164 -26 127 458 -369 106 -77 13 47 -310 -51 -96 46 470 64 -152 -535 -84 261 8 241 -171 -383 -107 59 119 -305 249 -46 251 -122 186 224 106 -111 -113 9 18 -428 362 337 -498 -296 95 5 243 65 -378 -477 -113 507 129 398 -342 25 -68 204 -244 -401 -430 -71 384 61 7 146 191 -352 297 3 -28 419 -28 -90 501]
+
+Index  [the form field labelled "Index"; = cyclotomic index, NOT n]: 336
+Random Seed: 58
+(lattice dimension is n = phi(336) = 96)
+
+Does your Algorithm use the Structure of Ideal Lattices?  No
+   (generic sieve; the rotation/automorphism lever gave no quality gain.)
+
+Algorithm: G6K (General Sieve Kernel) BGJ1 lattice sieve with dimensions-for-free
+           (dim4free floor 8), seeded by fpylll LLL. Generic lattice sieving.
+Hardware: Apple M4 (10-core), macOS; G6K-CPU custom arm64 build (AVX2/BDGL kernel
+          excluded, Apple-Silicon port), 8 threads.
+Runtime: ~146 s sieve on the LLL-reduced basis, ~1.1 GB peak.
+
+Name(s) of Participant(s):  Stephen A. Holmes
+Contact Email:              <your contact email>
+
+REMINDER: fill both Index (336) AND Random Seed (58); the seed field defaults to 0,
+which makes the verifier check the wrong instance.

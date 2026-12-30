@@ -2,7 +2,7 @@
 
 Reproducible verification of shortest-vector (SVP) results on the
 [Darmstadt Ideal Lattice Challenge](https://www.latticechallenge.org/ideallattice-challenge/),
-together with the three new hall-of-fame records this work set, and a fix to the
+together with the four new hall-of-fame records this work set, and a fix to the
 General Sieve Kernel (G6K) that enables the `hk3` triple sieve on Apple-Silicon (arm64).
 
 **Author:** Stephen A. Holmes
@@ -20,29 +20,36 @@ already at the true `lambda_1` or whether it is loose and beatable.
 
 ## Headline results
 
-Three new records set and **accepted** on the SVP hall of fame:
+Four new records set and **accepted** on the SVP hall of fame:
 
 | n   | cyclotomic index | seed  | our \|\|v\|\| | previous record | ratio vs exact-GH | how |
 |-----|------------------|-------|---------------|-----------------|-------------------|-----|
 | 52  | 53               | 8885  | **1623.39**   | 1627            | 0.872             | re-sieve holder's instance |
 | 54  | 81               | 77396 | **1652.98**   | 1655            | 0.872             | re-sieve holder's instance |
+| 96  | 336              | 58    | **2395.01**   | 2408            | 0.960             | seed hunt (different instance) |
 | 102 | 103              | 380   | **2456.80**   | 2496            | 0.955             | seed hunt (different instance) |
 
-All three are verified in-lattice with exact arithmetic (see `submissions/` and
+All four are verified in-lattice with exact arithmetic (see `submissions/` and
 `src/verify_membership.py`).
 
 **Two ways a record falls.** The first two records were *loose holders*: the posted norm
 sat above the instance's true `lambda_1`, so re-sieving the holder's own `(index, seed)`
 found a shorter vector. The third is different in kind. A frontier-tightness study
 (n = 52 … 116) showed that essentially every holder instance already sits at its true
-`lambda_1` — so loose holders are nearly exhausted. The n = 102 record instead came from a
-**seed hunt**: since the hall of fame is eligible per *dimension* (strictly shorter than that
-dimension's current entry) and every `(index, seed)` is a valid instance at the dimension, we
-scanned many seeds at index 103 for an instance whose `lambda_1` is genuinely shorter than the
-holder's. The holder's own n = 102 instance (seed 325) is tight at 2495.57; seed 380's
-*different* instance has `lambda_1 = 2456.80`, which beats the per-dimension record by 39.2.
+`lambda_1` — so loose holders are nearly exhausted. The n = 102 and n = 96 records instead
+came from a **seed hunt**: since the hall of fame is eligible per *dimension* (strictly shorter
+than that dimension's current entry) and every `(index, seed)` is a valid instance at the
+dimension, we scanned many seeds at a fixed index for an instance whose `lambda_1` is genuinely
+shorter than the holder's. For n = 102, the holder's own instance (seed 325) is tight at
+2495.57, while seed 380's *different* instance has `lambda_1 = 2456.80`, beating the
+per-dimension record by 39.2. For n = 96 (index 336), the holder is a decade-old seed-0 entry
+at 2408; a scan of 200 seeds turned up seed 58 at `lambda_1 = 2395.01`, beating it by 13.0 —
+the sole clean beat in the scan, so a genuine low-tail instance rather than a cluster.
 This works best at the softest *reachable* dimension — one whose holder seed is small, i.e.
-under-contested. Full tightness table in `results/frontier_summary.csv`; raw per-sieve log in
+under-contested. Before a hunt the fast screen (`bgj1`, d4f floor 8) is calibrated against a
+full `hk3` sieve on the holder's own instance; a zero gap confirms the screen reaches true
+`lambda_1`, so a miss can only be a false negative, never a false beat. Full tightness table in
+`results/frontier_summary.csv`; raw per-sieve log in
 `results/frontier_sweep_raw.jsonl`; the hunt itself is `src/seed_hunt.py`.
 
 ## Engineering contribution: hk3 on Apple-Silicon
@@ -87,7 +94,7 @@ results/
   hk3_climb_results.jsonl   full-hk3 climb log (n=102 tight, n=104 tight, memory ceiling)
   hk3_n100_headtohead.json  hk3-vs-bgj1 at n=100 (full hk3 in 5.7 GB vs bgj1 OOM)
 submissions/
-  n52.txt, n54.txt, n102.txt   provenance of the three accepted records (vector, index, seed)
+  n52.txt, n54.txt, n96.txt, n102.txt   provenance of the four accepted records (vector, index, seed)
 paper/
   ideal-lattice-svp-verification.tex   the write-up
 ```
@@ -106,7 +113,7 @@ python3 setup.py build_ext --inplace     # see paper for macOS GMP/arch flags
 export G6K_PATH=/path/to/g6k
 export ILC_CACHE=$PWD/cache              # where downloaded instances are cached
 
-# verify the three accepted records (exact norm + exact lattice membership)
+# verify the four accepted records (exact norm + exact lattice membership)
 python3 src/verify_membership.py
 
 # re-sieve one instance (index, seed, threads[, sieve, d4f_min, sat])

@@ -1,6 +1,6 @@
 Darmstadt Ideal Lattice Challenge — SVP hall-of-fame candidate (n = 96)
 =======================================================================
-Status: VERIFIED CANDIDATE — not yet submitted.
+Status: ACCEPTED on the SVP hall of fame.
 ||v|| = 2395.0144  (||v||^2 = 5736094),  0.960 x exact-GH (exact-GH = 2494.3818).
 In-lattice: exact integer combination of the authentic HNF basis rows
             (verified over Q with Fraction arithmetic; q is 960-bit).
